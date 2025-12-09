@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard - SmartPhone</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="/css/dashboard.css" rel="stylesheet">
+    <style>
+      body {
+        background: linear-gradient(to bottom, #f8f9fa 0%, #e9ecef 100%);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      
+      /* Product Card Styles */
+      .phone-card {
+        transition: all 0.3s ease;
+        border-radius: 16px;
+        overflow: hidden;
+        background: white;
+        position: relative;
+        padding-top: 50px;
+      }
+      .phone-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 32px rgba(30, 60, 114, 0.3) !important;
+      }
+      
+      .brand-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: rgba(255,255,255,0.95);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #1e3c72;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+      
+      .price-tag {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        box-shadow: 0 4px 12px rgba(30, 60, 114, 0.4);
+      }
+      
+      .product-info {
+        padding: 20px;
+        padding-top: 10px;
+      }
+      
+      .product-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 12px;
+        line-height: 1.4;
+      }
+      
+      .spec-item {
+        display: flex;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #f1f3f5;
+        font-size: 0.85rem;
+      }
+      
+      .spec-item:last-child {
+        border-bottom: none;
+      }
+      
+      .spec-icon {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        margin-right: 12px;
+        font-size: 0.9rem;
+      }
+      
+      .spec-label {
+        font-weight: 600;
+        color: #4a5568;
+        margin-right: 6px;
+      }
+      
+      .spec-value {
+        color: #718096;
+        flex: 1;
+      }
+      
+      .action-buttons {
+        padding: 0 20px 20px;
+        display: flex;
+        gap: 10px;
+      }
+      
+      .btn-view-details {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 10px 20px;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        flex: 1;
+      }
+      
+      .btn-view-details:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(30, 60, 114, 0.4);
+        color: white;
+      }
+      
+      .btn-more-specs {
+        background: white;
+        border: 2px solid #1e3c72;
+        color: #1e3c72;
+        font-weight: 600;
+        padding: 10px 16px;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+      }
+      
+      .btn-more-specs:hover {
+        background: #1e3c72;
+        color: white;
+      }
+      
+      .search-form {
+        max-width: 600px;
+        width: 100%;
+      }
+      
+      .navbar {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      }
+      
+      .navbar-brand {
+        color: white !important;
+        font-weight: 700;
+      }
+      
+      .navbar .nav-link {
+        color: rgba(255,255,255,0.9) !important;
+        font-weight: 500;
+        transition: color 0.3s ease;
+      }
+      
+      .navbar .nav-link:hover {
+        color: white !important;
+      }
+      
+      .section-title {
+        position: relative;
+        padding-bottom: 15px;
+        margin-bottom: 30px;
+        font-weight: 700;
+        color: #2d3748;
+      }
+      
+      .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 2px;
+      }
+      
+      /* Trending Badge */
+      .trending-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        z-index: 10;
+        box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+      }
+      
+      /* Specs Table Styling */
+      .specs-table {
+        background: linear-gradient(to bottom, #f8f9fa, #ffffff);
+        border-radius: 0 0 16px 16px;
+        padding: 24px;
+        margin: 0;
+        border-top: 3px solid #0d6efd;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+      
+      .specs-table table {
+        margin-bottom: 0;
+        width: 100%;
+      }
+      
+      .specs-table td {
+        padding: 14px 12px;
+        font-size: 0.9rem;
+        border-bottom: 1px dashed #dee2e6;
+        transition: background 0.2s ease;
+      }
+      
+      .specs-table tr:hover td {
+        background: rgba(13, 110, 253, 0.05);
+      }
+      
+      .specs-table tr:last-child td {
+        border-bottom: none;
+      }
+      
+      .specs-table td:first-child {
+        color: #2d3748;
+        font-weight: 700;
+        width: 40%;
+        letter-spacing: 0.3px;
+      }
+      
+      .specs-table td:last-child {
+        color: #4a5568;
+        font-weight: 500;
+        word-break: break-word;
+      }
+      
+      /* Animation for cards */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      .phone-card {
+        animation: fadeInUp 0.6s ease-out;
+      }
+      
+      /* Shimmer effect on image wrapper */
+      .product-image-wrapper::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        transition: left 0.5s;
+      }
+      
+      .phone-card:hover .product-image-wrapper::before {
+        left: 100%;
+      }
+      
+      /* Responsive adjustments */
+      @media (max-width: 768px) {
+        .product-image-wrapper {
+          min-height: 180px;
+          padding: 20px 15px;
+        }
+        
+        .product-image-wrapper img {
+          max-height: 160px;
+        }
+        
+        .product-title {
+          font-size: 1rem;
+        }
+      }
+      
+      /* Pagination Styles */
+      .pagination {
+        margin-top: 30px;
+      }
+      
+      .pagination .page-link {
+        color: #1e3c72;
+        border: 2px solid #e9ecef;
+        margin: 0 3px;
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 8px 15px;
+        transition: all 0.3s ease;
+      }
+      
+      .pagination .page-link:hover {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border-color: #1e3c72;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+      }
+      
+      .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-color: #1e3c72;
+        color: white;
+        box-shadow: 0 4px 12px rgba(30, 60, 114, 0.4);
+      }
+      
+      .pagination .page-item.disabled .page-link {
+        color: #adb5bd;
+        border-color: #e9ecef;
+        background-color: #f8f9fa;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark border-bottom sticky-top shadow-sm">
+      <div class="container-fluid">
+        <!-- Logo -->
+        <a class="navbar-brand d-flex align-items-center" href="/">
+          <i class="bi bi-phone me-2 fs-4"></i>
+          <span class="fs-5 fw-bold">Smart Phone</span>
+        </a>
+
+        <!-- Search bar - visible on all devices -->
+        <form class="d-flex mx-auto search-form" role="search" th:action="@{/dashboard}" method="get">
+          <div class="position-relative flex-grow-1">
+            <input id="search-input" class="form-control" type="search" placeholder="🔍 Search phones, brands, specs..." aria-label="Search" name="q" th:value="${query}">
+            <ul id="suggestions" class="list-group position-absolute" style="z-index:1000; width:100%; margin-top:2px; display:none;"></ul>
+          </div>
+          <button type="submit" class="btn btn-light ms-2">
+            <i class="bi bi-search"></i> Search
+          </button>
+        </form>
+
+        <!-- Hamburger toggle button -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Collapsible navbar content -->
+        <div class="collapse navbar-collapse" id="navbarContent"> 
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/comparison}">Comparison</a></li>
+            <li class="nav-item"><a class="nav-link" href="#top-trending">Top Trending</a></li>
+            
+            <!-- User menu -->
+            <li class="nav-item dropdown" th:if="${username}">
+              <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Hi, <span th:text="${username}"></span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                <li><a class="dropdown-item" th:href="@{/profile}">Profile</a></li>
+                <li><a class="dropdown-item" th:href="@{/logout}">Logout</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form th:action="@{/account/delete}" method="post" onsubmit="return confirm('Delete account? This cannot be undone.');">
+                    <button type="submit" class="dropdown-item text-danger">Delete account</button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+            <li class="nav-item" th:if="${username} == null">
+              <a class="btn btn-sm btn-light" style="margin-top: 6px;" th:href="@{/login}">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mt-4">
+      <!-- Top Searches: right-aligned bar just under navbar -->
+      <section class="top-searches-bar mb-3" th:if="${topSearches} != null">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 p-3 bg-white rounded shadow-sm">
+          <div>
+            <h6 class="mb-0">
+              <i class="bi bi-fire text-danger"></i> 
+              <span class="fw-semibold">Trending Searches</span>
+            </h6>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="badge rounded-pill bg-primary text-white px-3 py-2 text-decoration-none" 
+               th:each="s : ${topSearches}"
+               th:href="@{/dashboard(q=${s.query})}" 
+               role="button"
+               style="font-size: 0.85rem;">
+              <i class="bi bi-search me-1"></i>
+              <span th:text="${s.query}"></span>
+              <span class="badge bg-light text-dark ms-1" th:text="${s.count}"></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Welcome Banner -->
+      <div class="row mb-4" th:if="${searching == null || searching == false}">
+        <div class="col-12">
+          <div class="card border-0 text-white shadow-lg" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;">
+            <div class="card-body py-5 text-center">
+              <h1 class="display-5 fw-bold mb-3">
+                <i class="bi bi-phone-vibrate"></i> Welcome to Smart Phone
+              </h1>
+              <p class="lead mb-4">Discover and compare the latest smartphones with detailed specifications</p>
+              <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="/comparison" class="btn btn-light btn-lg">
+                  <i class="bi bi-diagram-3"></i> Compare Phones
+                </a>
+                <a href="#all-phones" class="btn btn-outline-light btn-lg">
+                  <i class="bi bi-grid-3x3"></i> Browse All
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="top-trending" class="mt-4" th:if="${searching == null || searching == false}">
+        <h3 class="section-title">
+          <i class="bi bi-fire text-danger"></i> Top Trending Smartphones
+        </h3>
+        <div class="row g-4">
+          <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6" th:each="p : ${trending}">
+            <div class="card phone-card h-100 border-0 shadow">
+              <!-- Trending Badge -->
+              <span class="trending-badge">
+                <i class="bi bi-fire"></i> TRENDING
+              </span>
+              
+              <!-- Product Info -->
+              <div class="price-tag" th:if="${p.priceCAD}">
+                $<span th:text="${p.priceCAD}"></span>
+              </div>
+              <div class="product-info">
+                <h5 class="product-title" th:text="${p.brand} + ' ' + ${p.model}"></h5>
+                
+                <div class="spec-item">
+                  <div class="spec-icon">
+                    <i class="bi bi-cpu"></i>
+                  </div>
+                  <span class="spec-label">Processor:</span>
+                  <span class="spec-value" th:text="${p.processor}"></span>
+                </div>
+                
+                <div class="spec-item">
+                  <div class="spec-icon">
+                    <i class="bi bi-memory"></i>
+                  </div>
+                  <span class="spec-label">RAM:</span>
+                  <span class="spec-value" th:text="${p.ram} + ' / ' + ${p.storage}"></span>
+                </div>
+                
+                <div class="spec-item">
+                  <div class="spec-icon">
+                    <i class="bi bi-phone"></i>
+                  </div>
+                  <span class="spec-label">Display:</span>
+                  <span class="spec-value" th:text="${p.displaySize} + ' @ ' + ${p.refreshRate}"></span>
+                </div>
+                
+                <div class="spec-item">
+                  <div class="spec-icon">
+                    <i class="bi bi-camera"></i>
+                  </div>
+                  <span class="spec-label">Camera:</span>
+                  <span class="spec-value" th:text="${p.cameraMP} + 'MP'"></span>
+                </div>
+              </div>
+              
+              <!-- Action Buttons -->
+              <div class="action-buttons">
+                <a th:if="${p.sourceUrl}" 
+                   th:href="${p.sourceUrl}" 
+                   class="btn btn-view-details" 
+                   target="_blank">
+                  <i class="bi bi-box-arrow-up-right"></i> View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+
+      <section class="mt-5" id="all-phones">
+        <h3 class="section-title" th:if="${searching == true}">
+          <i class="bi bi-search text-primary"></i> Search Results for "<span th:text="${query}"></span>"
+        </h3>
+        <h3 class="section-title" th:if="${searching == null || searching == false}">
+          <i class="bi bi-grid-3x3 text-primary"></i> All Smartphones
+        </h3>
+        
+        <!-- Spell Correction Message (when results found with correction) -->
+        <div class="alert alert-info d-flex align-items-center mb-3" th:if="${usedSpellCorrection != null}">
+          <i class="bi bi-check-circle-fill me-2 fs-4"></i>
+          <div>
+            Showing results for "<strong th:text="${usedSpellCorrection}"></strong>" 
+            <span class="text-muted">(auto-corrected from "<span th:text="${query}"></span>")</span>
+          </div>
+        </div>
+        
+        <!-- No Results with Spell Suggestion -->
+        <div class="alert alert-warning d-flex align-items-center" th:if="${noResults == true && spellSuggestion == null}">
+          <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
+          <div>
+            No phones found matching "<strong th:text="${query}"></strong>". Try a different search term or browse all phones.
+          </div>
+        </div>
+        
+        <!-- No Results but we have a spell suggestion -->
+        <div class="alert alert-warning d-flex align-items-center" th:if="${noResults == true && spellSuggestion != null}">
+          <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
+          <div>
+            No phones found matching "<strong th:text="${query}"></strong>". 
+            Did you mean "<a th:href="@{/dashboard(q=${spellSuggestion})}" class="alert-link fw-bold" th:text="${spellSuggestion}"></a>"?
+          </div>
+        </div>
+        
+        <div class="row g-4">
+          <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6" th:each="p,iter : ${phones}">
+            <div class="card phone-card h-100 border-0 shadow">
+              <!-- Brand Badge -->
+              <span class="brand-badge" th:text="${p.brand}"></span>
+              
+              <!-- Price Tag -->
+              <div class="price-tag" th:if="${p.priceCAD}">
+                $<span th:text="${p.priceCAD}"></span>
+              </div>
+              
+              <!-- Product Info -->
+              <div class="product-info">
+                <h5 class="product-title" th:text="${p.model}"></h5>
+                
+                <div class="spec-item">
+                  <div class="spec-icon">
+                    <i class="bi bi-cpu"></i>
+                  </div>
+                  <span class="spec-label">Processor:</span>
+                  <span class="spec-value" th:text="${p.processor}"></span>
+                </div>
+                
+                <div class="spec-item">
+                  <div class="spec-icon">
+                    <i class="bi bi-memory"></i>
+                  </div>
+                  <span class="spec-label">RAM:</span>
+                  <span class="spec-value" th:text="${p.ram} + ' / ' + ${p.storage}"></span>
+                </div>
+                
+                <div class="spec-item">
+                  <div class="spec-icon">
+                    <i class="bi bi-phone"></i>
+                  </div>
+                  <span class="spec-label">Display:</span>
+                  <span class="spec-value" th:text="${p.displaySize} + ' @ ' + ${p.refreshRate}"></span>
+                </div>
+                
+                <div class="spec-item">
+                  <div class="spec-icon">
+                    <i class="bi bi-camera"></i>
+                  </div>
+                  <span class="spec-label">Camera:</span>
+                  <span class="spec-value" th:text="${p.cameraMP} + 'MP'"></span>
+                </div>
+                
+                <div class="spec-item">
+                  <div class="spec-icon">
+                    <i class="bi bi-battery-charging"></i>
+                  </div>
+                  <span class="spec-label">Battery:</span>
+                  <span class="spec-value" th:text="${p.batteryCapacity}"></span>
+                </div>
+              </div>
+              
+              <!-- Action Buttons -->
+              <div class="action-buttons">
+                <a th:if="${p.sourceUrl}" 
+                   th:href="${p.sourceUrl}" 
+                   class="btn btn-view-details" 
+                   target="_blank">
+                  <i class="bi bi-box-arrow-up-right"></i> Details
+                </a>
+                <button class="btn btn-more-specs" 
+                        type="button" 
+                        data-bs-toggle="collapse" 
+                        th:attr="data-bs-target=${'#specs-phone-' + p.id}">
+                  <i class="bi bi-list-ul"></i> Specs
+                </button>
+              </div>
+              
+              <!-- Collapsible Specs -->
+              <div th:id="${\"specs-phone-\" + p.id}" class="collapse">
+                <div class="specs-table">
+                  <table class="table table-sm table-borderless mb-0">
+                    <tbody>
+                      <tr>
+                        <td><i class="bi bi-display"></i> Display</td>
+                        <td th:text="${p.displaySize} + ' ' + ${p.displayResolution}"></td>
+                      </tr>
+                      <tr>
+                        <td><i class="bi bi-arrow-repeat"></i> Refresh</td>
+                        <td th:text="${p.refreshRate}"></td>
+                      </tr>
+                      <tr>
+                        <td><i class="bi bi-camera-fill"></i> Camera</td>
+                        <td th:text="${p.cameraMP} + 'MP / ' + ${p.cameraLenses} + ' lenses'"></td>
+                      </tr>
+                      <tr>
+                        <td><i class="bi bi-stars"></i> Features</td>
+                        <td th:text="${p.cameraFeatures}"></td>
+                      </tr>
+                      <tr>
+                        <td><i class="bi bi-wifi"></i> Connectivity</td>
+                        <td th:text="${p.connectivity}"></td>
+                      </tr>
+                      <tr>
+                        <td><i class="bi bi-gear"></i> OS</td>
+                        <td th:text="${p.os}"></td>
+                      </tr>
+                      <tr>
+                        <td><i class="bi bi-shield-check"></i> Build</td>
+                        <td th:text="${p.buildQuality}"></td>
+                      </tr>
+                      <tr>
+                        <td><i class="bi bi-star-fill"></i> Special</td>
+                        <td th:text="${p.specialFeatures}"></td>
+                      </tr>
+                      <tr th:if="${p.fastCharging}">
+                        <td><i class="bi bi-lightning-charge"></i> Fast Charge</td>
+                        <td th:text="${p.fastCharging}"></td>
+                      </tr>
+                      <tr th:if="${p.wirelessCharging}">
+                        <td><i class="bi bi-broadcast"></i> Wireless</td>
+                        <td th:text="${p.wirelessCharging}"></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pagination -->
+      <section th:if="${totalPages != null && totalPages > 1}" class="mt-4">
+        <nav aria-label="Page navigation">
+          <ul class="pagination justify-content-center">
+            <!-- Previous Button -->
+            <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+              <a class="page-link" 
+                 th:href="@{/(page=${currentPage - 1}, q=${query})}" 
+                 aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+              </a>
+            </li>
+
+            <!-- Page Numbers - Dynamic based on total pages -->
+            <th:block th:if="${totalPages <= 7}">
+              <!-- Show all pages if 7 or fewer -->
+              <li class="page-item" 
+                  th:each="pageNum : ${#numbers.sequence(1, totalPages)}"
+                  th:classappend="${pageNum == currentPage} ? 'active'">
+                <a class="page-link" th:href="@{/(page=${pageNum}, q=${query})}" th:text="${pageNum}">1</a>
+              </li>
+            </th:block>
+
+            <th:block th:if="${totalPages > 7}">
+              <!-- Show smart pagination for many pages -->
+              
+              <!-- First page -->
+              <li class="page-item" th:classappend="${currentPage == 1} ? 'active'">
+                <a class="page-link" th:href="@{/(page=1, q=${query})}">1</a>
+              </li>
+
+              <!-- Ellipsis after first page if needed -->
+              <li class="page-item disabled" th:if="${currentPage > 3}">
+                <span class="page-link">...</span>
+              </li>
+
+              <!-- Pages around current page -->
+              <th:block th:each="pageNum : ${#numbers.sequence(2, totalPages - 1)}">
+                <li class="page-item" 
+                    th:if="${pageNum >= currentPage - 1 && pageNum <= currentPage + 1}"
+                    th:classappend="${pageNum == currentPage} ? 'active'">
+                  <a class="page-link" th:href="@{/(page=${pageNum}, q=${query})}" th:text="${pageNum}">1</a>
+                </li>
+              </th:block>
+
+              <!-- Ellipsis before last page if needed -->
+              <li class="page-item disabled" th:if="${currentPage < totalPages - 2}">
+                <span class="page-link">...</span>
+              </li>
+
+              <!-- Last page -->
+              <li class="page-item" th:classappend="${currentPage == totalPages} ? 'active'">
+                <a class="page-link" th:href="@{/(page=${totalPages}, q=${query})}" th:text="${totalPages}">Last</a>
+              </li>
+            </th:block>
+
+            <!-- Next Button -->
+            <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+              <a class="page-link" 
+                 th:href="@{/(page=${currentPage + 1}, q=${query})}" 
+                 aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        
+        <!-- Showing results info -->
+        <p class="text-center text-muted">
+          Showing <strong th:text="${(currentPage - 1) * 9 + 1}">1</strong> 
+          to <strong th:text="${currentPage * 9 > totalItems ? totalItems : currentPage * 9}">9</strong> 
+          of <strong th:text="${totalItems}">100</strong> phones
+        </p>
+      </section>
+
+    </div>
+
+    <!-- Professional Footer -->
+    <footer class="bg-dark text-white mt-5 pt-5 pb-4">
+      <div class="container">
+        <div class="row">
+          <!-- Left: Brand -->
+          <div class="col-lg-4 col-md-6 mb-4">
+            <h4 class="fw-bold mb-3">
+              <span class="text-primary">Smart</span> Phone
+            </h4>
+            <p class="text-light mb-3">
+              Your trusted destination for comparing the latest smartphones. Find the perfect device that matches your needs and budget.
+            </p>
+            <p class="text-muted small mb-0">
+              © 2025 Smart Phone. All rights reserved.
+            </p>
+          </div>
+
+          <!-- Center: Quick Links -->
+          <div class="col-lg-4 col-md-6 mb-4">
+            <h5 class="fw-semibold mb-3">Quick Links</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2">
+                <a href="/login" class="text-light text-decoration-none hover-link">
+                  <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+              </li>
+              <li class="mb-2">
+                <a href="/register" class="text-light text-decoration-none hover-link">
+                  <i class="bi bi-person-plus"></i> Register
+                </a>
+              </li>
+              <li class="mb-2">
+                <a href="/comparison" class="text-light text-decoration-none hover-link">
+                  <i class="bi bi-phone"></i> Compare Phones
+                </a>
+              </li>
+              <li class="mb-2">
+                <a href="/profile" class="text-light text-decoration-none hover-link">
+                  <i class="bi bi-gear"></i> Account Settings
+                </a>
+              </li>
+              <li class="mb-2" th:if="${username}">
+                <a href="#" class="text-danger text-decoration-none hover-link" onclick="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
+                  <i class="bi bi-trash"></i> Delete Account
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Right: Social Media & Contact -->
+          <div class="col-lg-4 col-md-12 mb-4">
+            <h5 class="fw-semibold mb-3">Connect With Us</h5>
+            <div class="d-flex gap-3 mb-4">
+              <a href="https://facebook.com" target="_blank" class="text-light fs-4 hover-social" title="Facebook">
+                <i class="bi bi-facebook"></i>
+              </a>
+              <a href="https://twitter.com" target="_blank" class="text-light fs-4 hover-social" title="Twitter">
+                <i class="bi bi-twitter"></i>
+              </a>
+              <a href="https://instagram.com" target="_blank" class="text-light fs-4 hover-social" title="Instagram">
+                <i class="bi bi-instagram"></i>
+              </a>
+              <a href="https://linkedin.com" target="_blank" class="text-light fs-4 hover-social" title="LinkedIn">
+                <i class="bi bi-linkedin"></i>
+              </a>
+              <a href="https://youtube.com" target="_blank" class="text-light fs-4 hover-social" title="YouTube">
+                <i class="bi bi-youtube"></i>
+              </a>
+            </div>
+            <div class="text-light">
+              <p class="mb-2">
+                <i class="bi bi-envelope-fill text-primary"></i> 
+                <a href="mailto:support@smartphone.com" class="text-light text-decoration-none">support@smartphone.com</a>
+              </p>
+              <p class="mb-2">
+                <i class="bi bi-telephone-fill text-primary"></i> 
+                <a href="tel:+11234567890" class="text-light text-decoration-none">+1 (123) 456-7890</a>
+              </p>
+              <p class="mb-0">
+                <i class="bi bi-geo-alt-fill text-primary"></i> 
+                Toronto, ON, Canada
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-secondary my-4">
+
+        <!-- Bottom Bar -->
+        <div class="row">
+          <div class="col-md-6 text-center text-md-start">
+            <p class="text-white small mb-0">
+              Data sourced from local database | ACC Final Project
+            </p>
+          </div>
+          <div class="col-md-6 text-center text-md-end">
+            <a href="#" class="text-white text-decoration-none small me-3 hover-link">Privacy Policy</a>
+            <a href="#" class="text-white text-decoration-none small me-3 hover-link">Terms of Service</a>
+            <a href="#" class="text-white text-decoration-none small hover-link">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Add Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+      .hover-link:hover {
+        color: #0d6efd !important;
+        text-decoration: underline !important;
+      }
+      .hover-social:hover {
+        color: #0d6efd !important;
+        transform: scale(1.2);
+        transition: all 0.3s ease;
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/search.js"></script>
+  </body>
+</html>
